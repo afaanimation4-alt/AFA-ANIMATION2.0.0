@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFA Animation Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e20;color:white;font-family:Arial}
+header{background:#111c3d;padding:20px;text-align:center}
+header h1{color:#91a8ff;margin:0}
+nav{display:flex;justify-content:space-around;padding:14px;background:#18264c}
+nav a{color:white;text-decoration:none;font-weight:bold}
+.hero{text-align:center;padding:40px 15px;background:linear-gradient(130deg,#263d91,#702c9b)}
+.hero h2{font-size:29px}
+button{background:#647cff;border:0;padding:12px 17px;color:white;border-radius:9px;font-weight:bold;cursor:pointer}
+section{padding:20px 15px}
+h2{text-align:center;color:#a9baff}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#152344;border:1px solid #364a82;padding:15px;border-radius:13px}
+.card h3{color:#a9baff}
+.price{font-size:21px;font-weight:bold;color:#fff}
+.card p{color:#d0d8ed;font-size:13px}
+.card button{width:100%;margin-top:8px}
+.cart{background:#14203c;padding:18px;border-radius:13px}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #39496b;padding:12px 0}
+.item button{padding:6px 10px}
+input,textarea{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:0}
+.total{font-size:23px;font-weight:bold;color:#9eafff}
+footer{text-align:center;padding:25px;background:#111c3d;color:#abb9eb}
+@media(max-width:360px){.products{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>👑 AFA ANIMATION</h1>
+<p>Animation Store</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#produk">Produk</a>
+<a href="#keranjang">🛒 Keranjang</a>
+</nav>
+
+<div class="hero" id="home">
+<h2>WELCOME TO AFA STORE!</h2>
+<p>Ubah imajinasimu menjadi animasi luar biasa.</p>
+<button onclick="document.getElementById('produk').scrollIntoView()">Belanja Sekarang</button>
+</div>
+
+<section id="produk">
+<h2>🛍️ Pilih Paket Animasi</h2>
+<div class="products" id="daftar"></div>
+</section>
+
+<section id="keranjang">
+<h2>🛒 Keranjang Belanja</h2>
+<div class="cart">
+<div id="isi">Keranjang masih kosong.</div>
+<p>Total: <span class="total" id="total">Rp0</span></p>
+</div>
+</section>
+
+<section id="checkout">
+<h2>📦 Checkout Pesanan</h2>
+<input id="nama" placeholder="Nama pelanggan">
+<input id="kontak" placeholder="Nomor WhatsApp pelanggan">
+<textarea id="catatan" placeholder="Ceritakan animasi yang kamu inginkan"></textarea>
+<button onclick="checkout()" style="width:100%">Pesan Sekarang</button>
+<p style="font-size:12px;color:#b9c6e9">
+Pesanan akan dikirim melalui WhatsApp untuk konfirmasi admin.
+</p>
+</section>
+
+<footer>
+<h3>👑 AFA ANIMATION</h3>
+<p>Imajinasi Menjadi Animasi.</p>
+<p>© 2026 AFA Animation</p>
+</footer>
+
+<script>
+const produk=[
+ {nama:"Paket 30 Detik",harga:5000,detail:"1 kali revisi"},
+ {nama:"Paket 1 Menit",harga:10000,detail:"3–4 kali revisi"},
+ {nama:"Paket 1,5 Menit",harga:12000,detail:"Narasi + musik, 4–5 revisi"},
+ {nama:"Paket 2 Menit",harga:15000,detail:"Paket lengkap, 5–6 revisi"}
+];
+
+let keranjang=[];
+
+function rupiah(angka){
+ return "Rp"+angka.toLocaleString("id-ID");
+}
+
+function tampilkanProduk(){
+ document.getElementById("daftar").innerHTML=
+ produk.map((p,i)=>`
+ <div class="card">
+ <h3>🎬 ${p.nama}</h3>
+ <div class="price">${rupiah(p.harga)}</div>
+ <p>${p.detail}</p>
+ <button onclick="tambah(${i})">+ Keranjang</button>
+ </div>`).join("");
+}
+
+function tambah(i){
+ const ada=keranjang.find(x=>x.nama===produk[i].nama);
+ if(ada) ada.jumlah++;
+ else keranjang.push({...produk[i],jumlah:1});
+ tampilkanKeranjang();
+}
+
+function tampilkanKeranjang(){
+ const isi=document.getElementById("isi");
+ if(!keranjang.length){
+ isi.innerHTML="Keranjang masih kosong.";
+ }else{
+ isi.innerHTML=keranjang.map((p,i)=>`
+ <div class="item">
+ <div>
+ <b>${p.nama}</b><br>
+ ${rupiah(p.harga)} × ${p.jumlah}
+ </div>
+ <div>
+ <button onclick="ubah(${i},-1)">−</button>
+ <button onclick="ubah(${i},1)">+</button>
+ <button onclick="hapus(${i})">✕</button>
+ </div>
+ </div>`).join("");
+ }
+ document.getElementById("total").innerText=
+ rupiah(keranjang.reduce((s,p)=>s+p.harga*p.jumlah,0));
+}
+
+function ubah(i,n){
+ keranjang[i].jumlah+=n;
+ if(keranjang[i].jumlah<=0) keranjang.splice(i,1);
+ tampilkanKeranjang();
+}
+
+function hapus(i){
+ keranjang.splice(i,1);
+ tampilkanKeranjang();
+}
+
+function checkout(){
+ const nama=document.getElementById("nama").value.trim();
+ const kontak=document.getElementById("kontak").value.trim();
+ const catatan=document.getElementById("catatan").value.trim();
+
+ if(!keranjang.length){
+ alert("Keranjang masih kosong!");
+ return;
+ }
+ if(!nama||!kontak){
+ alert("Isi nama dan nomor WhatsApp dulu!");
+ return;
+ }
+
+ let pesan="Halo AFA Animation! Saya ingin memesan:\n\n";
+ keranjang.forEach(p=>{
+ pesan+=`${p.nama} x${p.jumlah} = ${rupiah(p.harga*p.jumlah)}\n`;
+ });
+ pesan+=`\nTotal: ${document.getElementById("total").innerText}`;
+ pesan+=`\nNama: ${nama}\nKontak: ${kontak}`;
+ pesan+=`\nCatatan: ${catatan||"-"}`;
+
+ // GANTI NOMOR DI BAWAH DENGAN NOMOR ADMIN AFA
+ const nomor="62NOMORWA";
+ if(nomor==="62NOMORWA"){
+ alert("Admin perlu mengatur nomor WhatsApp terlebih dahulu.");
+ return;
+ }
+ window.open("https://wa.me/"+nomor+"?text="+encodeURIComponent(pesan),"_blank");
+}
+
+tampilkanProduk();
+tampilkanKeranjang();
+</script>
+
+</body>
+</html>
